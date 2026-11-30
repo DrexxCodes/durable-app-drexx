@@ -1,5 +1,19 @@
 # Changelog
 
+## Landing nav name no longer cut off + 4 hero buttons
+- **Nav:** the company name was single-line with `text-overflow: ellipsis` (and `max-width: 9ch` below 380px), so
+  "Durable Telecommunications" ended in "...". It now wraps onto up to two lines (smaller font on phones, `overflow-wrap`
+  as a last resort on very narrow screens); the logo block flexes and the Log in / Sign up buttons stay fixed-size.
+  (`styles/landing.css`)
+- **Hero:** new `components/landing/components/HeroActions.jsx` - **Log in** + **Register** on the first row,
+  **App Store** + **Google Play** badges on the second. Rendered in both hero layers (like the copy) so it inverts
+  with the scroll circle; the clipped light copy is `tabIndex -1` and click-through, so only the real one is clickable.
+- **Placeholders:** `STORE_LINKS` in `constants/landing.js` - set the `href` of `appstore` and `playstore` (currently `"#"`).
+- **Register** now comes before **Log in** in the hero.
+- **"Click to Install" button removed from the hero** (client request). Only the `<InstallCta />` mount in `Hero.jsx` is gone;
+  the PWA system (`usePwaInstall`, `InstallCta`, `InstallSheet`, service worker, `.hero-install` styles) is untouched, so
+  the button can be restored by re-adding `<InstallCta />` inside the hero `<section>`.
+
 ## Pinch-zoom disabled (app-like PWA feel)
 - `app/layout.jsx` viewport: `maximumScale: 1`, `userScalable: false` (Android / Chrome).
 - `styles/theme.css`: `html, body { touch-action: pan-x pan-y }`. iOS Safari ignores `user-scalable=no`, but honours

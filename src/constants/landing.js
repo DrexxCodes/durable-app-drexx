@@ -28,3 +28,11 @@ export const CTA_COPY = {
   title: ["Pay bills. Buy data.", "Done in seconds."],
   text: "Top up airtime, renew your cable, buy electricity tokens and exam pins from one wallet. No queues, no stress.",
 };
+
+/** Hero buttons. TODO: replace the "#" placeholders with the real store listings. */
+export const STORE_LINKS = [
+  { id: "appstore", href: "https://apps.apple.com/app/durable-telecom/id6796615098", eyebrow: "Download on the", label: "App Store" },
+  { id: "playstore", href: "https://play.google.com/store/apps/details?id=com.durableapp", eyebrow: "Get it on", label: "Google Play" },
+];
+
+export const HERO_AUTH = { login: "Log in", register: "Register" };

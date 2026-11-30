@@ -39,13 +39,23 @@
 	pointer-events: auto; max-width: 1080px; margin: 0 auto; padding: 8px 10px 8px 14px;
 	display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 18px;
 }
-.landing-nav .brand-logo { min-width: 0; gap: 8px; }
-.landing-nav .brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.landing-nav .brand-logo { min-width: 0; flex: 1 1 auto; gap: 8px; }
+/* the full company name wraps onto a second line on phones instead of being cut off with an ellipsis */
+.landing-nav .brand-name {
+	min-width: 0; font-weight: 700; font-size: 0.88rem; line-height: 1.15; overflow-wrap: anywhere;
+	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
 .landing-nav-actions { display: flex; flex: none; align-items: center; gap: 6px; }
 .landing-nav-actions .btn { padding: 0.42rem 0.8rem; font-size: 0.85rem; white-space: nowrap; }
-@media (max-width: 380px) { .landing-nav .brand-name { max-width: 9ch; } } /* very narrow phones: logo + truncated name */
+@media (max-width: 360px) {
+	.landing-nav { padding-left: 10px; }
+	.landing-nav .brand-name { font-size: 0.78rem; }
+	.landing-nav-actions { gap: 4px; }
+	.landing-nav-actions .btn { padding: 0.38rem 0.6rem; font-size: 0.78rem; }
+}
 @media (min-width: 576px) {
 	.landing-nav { padding: 10px 12px 10px 18px; }
+	.landing-nav .brand-name { font-size: 1.05rem; }
 	.landing-nav-actions { gap: 8px; }
 	.landing-nav-actions .btn { padding: 0.5rem 1rem; font-size: 0.95rem; }
 }
@@ -59,7 +69,7 @@
 .icsa-ball { position: absolute; top: 50%; left: 50%; border-radius: 50%; background: var(--brand); will-change: transform, width, height; }
 .icsa-layer {
 	position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-	text-align: center; padding: calc(var(--landing-nav-h) + 16px) 20px 56px; pointer-events: none;
+	text-align: center; padding: calc(var(--landing-nav-h) + 16px) 20px calc(72px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
 }
 .icsa-dark { color: var(--ink); z-index: 2; }
 .icsa-light { color: #fff; z-index: 3; will-change: clip-path; }
@@ -75,6 +85,33 @@
 	display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 	font-size: 0.76rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.6;
 }
+/* ---------- hero buttons: Log in / Register, then App Store / Google Play (same markup in both layers, restyled per layer) ---------- */
+.hero-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 380px; margin-top: 1.6rem; }
+.hero-row { display: flex; gap: 10px; }
+.hero-btn {
+	flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+	padding: 0.6rem 1rem; border: 1.5px solid transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 700;
+	line-height: 1; text-decoration: none; white-space: nowrap; pointer-events: auto; transition: transform 0.15s ease;
+}
+.hero-btn:active { transform: scale(0.97); }
+.hero-btn-solid { background: var(--brand); color: #fff; }
+.hero-btn-outline { background: rgba(255, 255, 255, 0.7); color: var(--brand); border-color: var(--brand); }
+.hero-btn-store { background: #0b0b0f; color: #fff; justify-content: flex-start; gap: 10px; padding-inline: 0.9rem; text-align: left; }
+.hero-store-icon { flex: none; font-size: 1.35rem; }
+.hero-store-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-store-text small { font-size: 0.6rem; font-weight: 500; opacity: 0.8; line-height: 1; }
+.hero-store-text strong { font-size: 0.92rem; font-weight: 700; line-height: 1; }
+/* inside the brand circle: invert so every button still reads; the light copy never takes clicks */
+.icsa-light .hero-btn { pointer-events: none; }
+.icsa-light .hero-btn-solid { background: #fff; color: var(--brand); }
+.icsa-light .hero-btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.85); }
+.icsa-light .hero-btn-store { background: #fff; color: #0b0b0f; }
+@media (max-width: 360px) {
+	.hero-btn { padding-inline: 0.6rem; font-size: 0.88rem; }
+	.hero-btn-store { padding-inline: 0.65rem; gap: 7px; }
+	.hero-store-text strong { font-size: 0.82rem; }
+}
+
 /* "Tap to Install": real button above both text layers, centred above the scroll hint (gold reads on canvas and on the brand circle) */
 .hero-install {
 	position: absolute; z-index: 4; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom, 0px));
