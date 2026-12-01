@@ -1,5 +1,17 @@
 # Changelog
 
+## Wallet page: sheet / drawer, new fund button, manual funding hidden
+- **Bottom sheet on phones, side drawer on larger screens:** new `components/ui/SideDrawer.jsx` (right-hand panel, slides in,
+  closes on backdrop / Esc / X) and `components/ui/ResponsiveDrawer.jsx`, a drop-in for `ModalComponents` that renders the
+  existing `BottomSheet` below 768px and `SideDrawer` above it. Every modal in `features/Wallets/index.jsx` now uses it
+  (fund wallet, choose provider, card checkouts, wallet transfer, move to wallet, wallet details, manual accounts, top-up).
+  The old `ModalComponents` import is left commented in place. Styles: `.sd-*` and `.fund-hint` in `styles/theme.css`.
+- **Fund button:** "# Virtual account" now reads **Tap here to fund wallet** (the # icon is gone, old markup kept in a comment).
+- **Fund drawer:** titled "Fund wallet" and opens with "Generate account or transfer to any account here to auto fund your wallet".
+  The account generation / linked-account blocks below it are unchanged.
+- **Manual funding button commented out, not deleted** (restore steps are in the comment). The `ManualAccounts` drawer and its
+  state are untouched; `FiHash` / `FiUpload` imports were dropped from the import line because nothing renders them now.
+
 ## Client round: dashboard, wallet ID, buy data / airtime flow
 - **Dashboard home:** the Notifications, Products and Total expenses cards are hidden. Commented out (JSX + their imports),
   not deleted, in `features/Dashboard.jsx`.

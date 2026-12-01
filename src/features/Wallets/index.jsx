@@ -3,14 +3,16 @@ import { GlobalState } from "@/Data/Context";
 import Container from "@/components/ui/Container";
 import moment from "moment";
 import { BiCopy, BiDotsHorizontalRounded } from "react-icons/bi";
-import { FiCreditCard, FiHash, FiSend, FiUpload } from "react-icons/fi";
+// FiHash (virtual account icon) and FiUpload (manual funding icon) are no longer rendered; re-add them if those are restored
+import { FiCreditCard, FiSend } from "react-icons/fi";
 import { useDispatch } from "react-redux";
 import { getWalletBalance } from "@/Data/Actions/GeneralAction";
 import { RiShieldStarFill } from "react-icons/ri";
 import { Buttons, EmptyComponent } from "@/Utils";
 import { Link } from "@/lib/router";
 import { toast } from "react-toastify";
-import { ModalComponents } from "@/components/ui/Modal";
+// import { ModalComponents } from "@/components/ui/Modal"; // replaced by ResponsiveDrawer (sheet on phones, side drawer on larger screens)
+import ResponsiveDrawer from "@/components/ui/ResponsiveDrawer";
 import { FaCcMastercard, FaCcVisa } from "react-icons/fa";
 import LoadMore, { BottomTab } from "@/features/LoadMore";
 import { useFlutterwave, closePaymentModal } from "flutterwave-react-v3";
@@ -51,6 +53,7 @@ const Wallets = () => {
 		setIsCardType(!isCardType);
 	};
 	let [isManualPayment, setIsManualPayment] = useState(false);
+	// eslint-disable-next-line no-unused-vars -- only used by the Manual funding button, which is commented out
 	let toggleManualPayment = () => {
 		setIsManualPayment(!isManualPayment);
 	};
@@ -130,7 +133,8 @@ const Wallets = () => {
 							type="button"
 							onClick={toggleVirtual}
 							className="btn wallet-action is-primary">
-							<FiHash /> Virtual account
+							{/* was: <FiHash /> Virtual account */}
+							Tap here to fund wallet
 						</button>
 						{usecase?.usecase?.fundWallet === "enable" && (
 							<button
@@ -140,12 +144,15 @@ const Wallets = () => {
 								<FiCreditCard /> Debit card
 							</button>
 						)}
+						{/* Manual funding hidden (client request). Restore: uncomment this button, re-import FiUpload from
+						    "react-icons/fi" and drop the eslint-disable above toggleManualPayment.
 						<button
 							type="button"
 							onClick={toggleManualPayment}
 							className="btn wallet-action">
 							<FiUpload /> Manual funding
 						</button>
+						*/}
 						{usecase?.usecase?.transferFund === "enable" && (
 							<button
 								type="button"
@@ -316,7 +323,7 @@ const MoveFund = ({ isOpen, back }) => {
 
 	return (
 		<>
-			<ModalComponents
+			<ResponsiveDrawer
 				isOpen={isOpen}
 				back={back}
 				title={`Move ${isOpen} wallet`}>
@@ -342,7 +349,7 @@ const MoveFund = ({ isOpen, back }) => {
 						</form>
 					</div>
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -352,7 +359,7 @@ const MakeCardType = ({ isOpen, back, setIsCard }) => {
 	let [details, setDetails] = useState("");
 	return (
 		<>
-			<ModalComponents isOpen={isOpen} back={back} title="Choose provider">
+			<ResponsiveDrawer isOpen={isOpen} back={back} title="Choose provider">
 				<form>
 					<div>
 						{process.env.REACT_APP_PAYSTACK_PUBLIC_KEY &&
@@ -514,7 +521,7 @@ const MakeCardType = ({ isOpen, back, setIsCard }) => {
 						}}
 					/>
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -654,7 +661,7 @@ const MakeCardsFlutter = ({ isOpen, back, back2, apiKey }) => {
 	// console.log({ wal: wallet?.data, updateValue });
 	return (
 		<>
-			<ModalComponents
+			<ResponsiveDrawer
 				isOpen={isOpen ? true : false}
 				back={back}
 				title="Flutterwave checkout process">
@@ -678,7 +685,7 @@ const MakeCardsFlutter = ({ isOpen, back, back2, apiKey }) => {
 						onClick={() => handleSubmit()}
 					/>
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -750,7 +757,7 @@ const MakeCardsFlutter = ({ isOpen, back, back2, apiKey }) => {
 // 	// console.log({ wal: wallet?.data, updateValue });
 // 	return (
 // 		<>
-// 			<ModalComponents
+// 			<ResponsiveDrawer
 // 				isOpen={isOpen ? true : false}
 // 				back={back}
 // 				title="Budpay checkout process">
@@ -774,7 +781,7 @@ const MakeCardsFlutter = ({ isOpen, back, back2, apiKey }) => {
 // 						onClick={() => handleSubmit()}
 // 					/>
 // 				</form>
-// 			</ModalComponents>
+// 			</ResponsiveDrawer>
 // 		</>
 // 	);
 // };
@@ -851,7 +858,7 @@ export const MakeCardsMonnifyNew = ({ isOpen, back, back2 }) => {
 	// console.log({ wal: wallet?.data, updateValue });
 	return (
 		<>
-			<ModalComponents
+			<ResponsiveDrawer
 				isOpen={isOpen ? true : false}
 				back={back}
 				title="Monnify checkout process">
@@ -875,7 +882,7 @@ export const MakeCardsMonnifyNew = ({ isOpen, back, back2 }) => {
 						onClick={() => handleSubmit()}
 					/>
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -949,7 +956,7 @@ export const MakeCardsBudpay = ({ isOpen, back, back2 }) => {
 	// console.log({ wal: wallet?.data, updateValue });
 	return (
 		<>
-			<ModalComponents
+			<ResponsiveDrawer
 				isOpen={isOpen ? true : false}
 				back={back}
 				title="Budpay checkout process">
@@ -973,7 +980,7 @@ export const MakeCardsBudpay = ({ isOpen, back, back2 }) => {
 						onClick={() => handleSubmit()}
 					/>
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -1125,7 +1132,7 @@ export const MakeCardsBudpay = ({ isOpen, back, back2 }) => {
 // 	// console.log({ wal: wallet?.data, updateValue });
 // 	return (
 // 		<>
-// 			<ModalComponents
+// 			<ResponsiveDrawer
 // 				isOpen={isOpen ? true : false}
 // 				back={back}
 // 				title="Monnify checkout process">
@@ -1159,7 +1166,7 @@ export const MakeCardsBudpay = ({ isOpen, back, back2 }) => {
 // 						onClick={() => handleSubmit()}
 // 					/>
 // 				</form>
-// 			</ModalComponents>
+// 			</ResponsiveDrawer>
 // 		</>
 // 	);
 // };
@@ -1286,7 +1293,7 @@ export const MakeCardsPaystack = ({ isOpen, back, back2, apiKey }) => {
 
 	return (
 		<>
-			<ModalComponents
+			<ResponsiveDrawer
 				isOpen={isOpen ? true : false}
 				back={back}
 				title="Paystack checkout process">
@@ -1310,7 +1317,7 @@ export const MakeCardsPaystack = ({ isOpen, back, back2, apiKey }) => {
 						onClick={() => handleSubmit()}
 					/>
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -1318,7 +1325,7 @@ export const MakeCardsPaystack = ({ isOpen, back, back2, apiKey }) => {
 const MakeWithdraw = ({ isOpen, back }) => {
 	return (
 		<>
-			<ModalComponents isOpen={isOpen} back={back} title="Choose card">
+			<ResponsiveDrawer isOpen={isOpen} back={back} title="Choose card">
 				<form>
 					<CardList />
 					<Buttons
@@ -1328,7 +1335,7 @@ const MakeWithdraw = ({ isOpen, back }) => {
 						style={{ borderRadius: "30px" }}
 					/>
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -1357,7 +1364,11 @@ const MakeVirtual = ({ isOpen, back }) => {
 
 	return (
 		<>
-			<ModalComponents isOpen={isOpen} back={back} title="virtual accounts">
+			<ResponsiveDrawer isOpen={isOpen} back={back} title="Fund wallet">
+				<p className="fund-hint">
+					Generate account or transfer to any account here to auto fund your
+					wallet
+				</p>
 				<form>
 					{usecase?.usecase?.fundWalletMonnify === "enable" && (
 						<>
@@ -1877,7 +1888,7 @@ const MakeVirtual = ({ isOpen, back }) => {
 						</>
 					)}
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -1887,7 +1898,7 @@ const ManualAccounts = ({ isOpen, back }) => {
 
 	return (
 		<>
-			<ModalComponents isOpen={isOpen} back={back} title="manual accounts">
+			<ResponsiveDrawer isOpen={isOpen} back={back} title="manual accounts">
 				<form>
 					{stat?.banks ? (
 						<div>
@@ -1941,7 +1952,7 @@ const ManualAccounts = ({ isOpen, back }) => {
 						</div>
 					) : null}
 				</form>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -1990,7 +2001,7 @@ const ManualAccounts = ({ isOpen, back }) => {
 
 //   return (
 //     <>
-//       <ModalComponents isOpen={isOpen} back={back} title="Transfer">
+//       <ResponsiveDrawer isOpen={isOpen} back={back} title="Transfer">
 //         <WalletForm state={state} textChange={textChange} />
 //         <Buttons
 //           title={"transfer"}
@@ -2000,7 +2011,7 @@ const ManualAccounts = ({ isOpen, back }) => {
 //           loading={loading}
 //           onClick={handleSubmit}
 //         />
-//       </ModalComponents>
+//       </ResponsiveDrawer>
 //     </>
 //   );
 // };
@@ -2058,7 +2069,7 @@ const MakeTransfer = ({ isOpen, back }) => {
 
 	return (
 		<>
-			<ModalComponents isOpen={isOpen} back={back} title="Transfer">
+			<ResponsiveDrawer isOpen={isOpen} back={back} title="Transfer">
 				{active === 1 ? (
 					<>
 						<TransactionPinBox
@@ -2092,7 +2103,7 @@ const MakeTransfer = ({ isOpen, back }) => {
 						/>
 					</>
 				)}
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -2418,7 +2429,7 @@ export const WalletDetails = ({ thisData, setThisData }) => {
 	let { numberWithCommas, auth, nairaSign } = useContext(GlobalState);
 	return (
 		<>
-			<ModalComponents
+			<ResponsiveDrawer
 				isOpen={thisData ? true : false}
 				toggle={() => setThisData(false)}
 				title="Wallet details">
@@ -2505,7 +2516,7 @@ export const WalletDetails = ({ thisData, setThisData }) => {
 						</span>{" "}
 					</p>
 				</div>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
@@ -2669,7 +2680,7 @@ export const MakeWallet = ({ isOpen, back, user, debit = false }) => {
 
 	return (
 		<>
-			<ModalComponents
+			<ResponsiveDrawer
 				isOpen={isOpen}
 				back={back}
 				title={debit ? "debit user wallet" : "top up Wallet"}>
@@ -2682,7 +2693,7 @@ export const MakeWallet = ({ isOpen, back, user, debit = false }) => {
 					loading={loading}
 					onClick={handleSubmit}
 				/>
-			</ModalComponents>
+			</ResponsiveDrawer>
 		</>
 	);
 };
