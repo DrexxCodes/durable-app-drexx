@@ -1,7 +1,8 @@
 import React, { useState, useContext, useEffect } from "react";
 import Container from "@/components/ui/Container";
 import { Buttons } from "@/Utils";
-import { ModalComponents } from "@/components/ui/Modal";
+// import { ModalComponents } from "@/components/ui/Modal";
+import ResponsiveModal from "@/components/ui/ResponsiveModal";
 import { GlobalState } from "@/Data/Context";
 import LoadMore, { BottomTab } from "@/features/LoadMore";
 import { TransactionDetails, NewPaginate } from "@/features/Transactions";
@@ -10,7 +11,8 @@ import axios from "axios";
 import { ClipLoader } from "react-spinners";
 
 const Airtime = () => {
-	let [isOpen, setIsOpen] = useState(false),
+	// the buy dialog opens as soon as the page does (no extra "buy airtime" tap); the button reopens it after closing
+	let [isOpen, setIsOpen] = useState(true),
 		toggle = () => {
 			setIsOpen(!isOpen);
 		};
@@ -143,6 +145,8 @@ const Airtime = () => {
 			setIsOpen(false);
 			setSubmit(false);
 			setState(init);
+			// start the next purchase from a clean form, not the old confirm / PIN screen
+			setBuyActive(0);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [airtimes?.isAdded, submit]);
@@ -177,7 +181,9 @@ const Airtime = () => {
 				/>
 				<AirtimeHistory />
 			</Container>
-			<ModalComponents title="buy airtime" isOpen={isOpen} back={toggle}>
+			{/* <ModalComponents title="buy airtime" isOpen={isOpen} back={toggle}> */}
+			{/* dialog on tablets / desktops, bottom sheet on phones */}
+			<ResponsiveModal title="buy airtime" isOpen={isOpen} back={toggle}>
 				<div className="downH2 d-flex">
 					{buyActive === 2 ? (
 						<TransactionPinBox
@@ -343,7 +349,7 @@ const Airtime = () => {
 						</form>
 					)}
 				</div>
-			</ModalComponents>
+			</ResponsiveModal>
 		</div>
 	);
 };

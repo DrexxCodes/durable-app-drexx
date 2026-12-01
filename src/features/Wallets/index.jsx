@@ -75,21 +75,23 @@ const Wallets = () => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [biller]);
 
-	// The wallet ID normally arrives with the balance fetched at login. If it is not in the
-	// store yet (staged login fetch still running, or it failed), fetch it again here.
+	// The wallet ID is no longer shown (client request), but its absence still means the balance
+	// fetched at login is not in the store yet (staged login fetch still running, or it failed),
+	// and this page needs that balance, so keep fetching it again here.
 	useEffect(() => {
 		setStateName("my account");
 		if (!walletId) dispatch(getWalletBalance());
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
-	const copyWalletId = () => {
-		if (!walletId) return;
-		navigator.clipboard.writeText(walletId).then(
-			() => toast.info("Copied", { autoClose: 2000 }),
-			err => toast.warn(`Could not copy: ${err}`, { autoClose: 2000 })
-		);
-	};
+	// Wallet ID copy handler: only used by the wallet ID block that is commented out below.
+	// const copyWalletId = () => {
+	// 	if (!walletId) return;
+	// 	navigator.clipboard.writeText(walletId).then(
+	// 		() => toast.info("Copied", { autoClose: 2000 }),
+	// 		err => toast.warn(`Could not copy: ${err}`, { autoClose: 2000 })
+	// 	);
+	// };
 
 	const money = value =>
 		value ? numberWithCommas(Number(value).toFixed(2)) : 0;
@@ -107,6 +109,7 @@ const Wallets = () => {
 					<div className="wallet-hero-main">
 						<span className="balance-label">Wallet balance</span>
 						<div className="balance-value">NGN {money(wallet?.balance?.available)}</div>
+						{/* Hidden per client request (wallet ID + copy button)
 						<div className="wallet-id">
 							<span className="wallet-id-label">Wallet ID</span>
 							<span className="wallet-id-value">{walletId || "-"}</span>
@@ -119,6 +122,7 @@ const Wallets = () => {
 								<BiCopy /> Copy
 							</button>
 						</div>
+						*/}
 					</div>
 					<div className="wallet-actions">
 						<span className="wallet-actions-title">Fund wallet</span>

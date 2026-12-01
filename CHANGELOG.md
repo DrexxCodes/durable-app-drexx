@@ -1,5 +1,23 @@
 # Changelog
 
+## Client round: dashboard, wallet ID, buy data / airtime flow
+- **Dashboard home:** the Notifications, Products and Total expenses cards are hidden. Commented out (JSX + their imports),
+  not deleted, in `features/Dashboard.jsx`.
+- **Wallet page:** the Wallet ID + Copy block is hidden (commented out in `features/Wallets/index.jsx`). The balance
+  re-fetch that used to be keyed on the wallet ID is kept, because the page still needs the balance.
+- **Buy data / Buy airtime open straight away:** `/products/data` and `/products/airtime` open the buy dialog on arrival;
+  the "Buy data" / "Buy airtime" button reopens it after closing.
+- **Data: network, then category, then number.** New `components/products/GroupedDataNetworkList.jsx`: pick a network
+  (MTN, GLO, AIRTEL...), then only that network's categories (XTRA, 4U, CG, AWOOF...) appear, then plan and phone number.
+  A network with a single category selects it automatically; changing the category clears the previously chosen plan.
+  The old flat picker (`DataNetworkList`) is left in place and commented out in `features/Products/data.js`.
+- **Sheet on mobile:** new `components/ui/ResponsiveModal.jsx` (+ `hooks/useIsMobile.js`, below 768px). Phones get the
+  existing `BottomSheet`, tablets / desktops keep the dialog. Used by buy data and buy airtime.
+  After a successful purchase the form and step are now reset, so reopening the dialog no longer shows the previous
+  confirm / PIN screen (data: `buy` + step, airtime: step; the form was already cleared there).
+  The picker shows a "Selected: GLO · AWOOF" line (with the network logo) as feedback once a network is chosen.
+  `BottomSheet` now carries `data-no-ptr` so pulling down inside a sheet does not trigger pull-to-refresh.
+
 ## Landing nav name no longer cut off + 4 hero buttons
 - **Nav:** the company name was single-line with `text-overflow: ellipsis` (and `max-width: 9ch` below 380px), so
   "Durable Telecommunications" ended in "...". It now wraps onto up to two lines (smaller font on phones, `overflow-wrap`

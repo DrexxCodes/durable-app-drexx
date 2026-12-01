@@ -2,11 +2,14 @@
 import React, { useContext, useEffect, useState, Fragment } from "react";
 import Container from "@/components/ui/Container";
 import { ModalComponents } from "@/components/ui/Modal";
+import ResponsiveModal from "@/components/ui/ResponsiveModal";
+import GroupedDataNetworkList from "@/components/products/GroupedDataNetworkList";
 import { Buttons } from "@/Utils";
 import { GlobalState } from "@/Data/Context";
 import LoadMore, { BottomTab } from "@/features/LoadMore";
 import { TransactionDetails, NewPaginate } from "@/features/Transactions";
-import { DataNetworkList, useNumberValidation } from "@/features/Products/airtime";
+// import { DataNetworkList, useNumberValidation } from "@/features/Products/airtime"; // flat picker, replaced by GroupedDataNetworkList
+import { useNumberValidation } from "@/features/Products/airtime";
 import { TransactionPinBox } from "@/features/Products/AutoBuy";
 import { useValidation } from "@/Data/useFetch";
 import { ClipLoader } from "react-spinners";
@@ -46,7 +49,8 @@ const Data = () => {
 	}, []);
 	let [isPin, setIsPin] = useState(false),
 		[isBuy, setIsBuy] = useState(false),
-		[isTransfer, setIsTransfer] = useState(false),
+		// the buy dialog opens as soon as the page does (no extra "buy data" tap); the button reopens it after closing
+		[isTransfer, setIsTransfer] = useState(true),
 		togglePin = () => {
 			setIsPin(!isPin);
 		},
@@ -238,6 +242,9 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 		if (submit && data?.isAdded) {
 			back();
 			setState(init);
+			// start the next purchase from a clean form, not the old confirm / PIN screen
+			setBuy(init);
+			setBuyActive(0);
 			setSubmit(false);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -299,8 +306,10 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 
 	return (
 		<>
-			<ModalComponents title="
-			" isOpen={isOpen} back={back}>
+			{/* <ModalComponents title="
+			" isOpen={isOpen} back={back}> */}
+			{/* dialog on tablets / desktops, bottom sheet on phones */}
+			<ResponsiveModal title="buy data" isOpen={isOpen} back={back}>
 				<div className="downH2 d-flex">
 					{buyActive === 2 ? (
 						<TransactionPinBox
@@ -406,6 +415,7 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 						</>
 					) : (
 						<form className="w-100">
+							{/* Flat network/category picker, replaced by the grouped one below
 							{displayNetwork && (
 								<div className="mb-4">
 									<label htmlFor="Network">Network</label>
@@ -418,6 +428,18 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 										filterBy={filterBy}
 									/>
 								</div>
+							)}
+							*/}
+							{/* Network first, then that network's category. Changing the category clears the plan,
+							    so a plan from the previous category can never be left selected. */}
+							{displayNetwork && (
+								<GroupedDataNetworkList
+									state={buy?.name}
+									setState={i => {
+										setBuy({ ...buy, name: i, planId: "", amount: "" });
+									}}
+									filterBy={filterBy}
+								/>
 							)}
 							{buy?.name && (
 								<div className="mb-4">
@@ -524,7 +546,7 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 						</form>
 					)}
 				</div>
-			</ModalComponents>
+			</ResponsiveModal>
 		</>
 	);
 };

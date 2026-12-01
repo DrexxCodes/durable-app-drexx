@@ -379,6 +379,28 @@ hr { border-color: var(--line); opacity: 1; }
 .network-logo img { width: 100%; height: 100%; object-fit: contain; }
 .network-label { max-width: 100%; font-size: 0.7rem; font-weight: 650; line-height: 1.25; letter-spacing: 0.03em; text-transform: uppercase; overflow-wrap: anywhere; }
 
+/* grouped picker (components/products/GroupedDataNetworkList): network tiles, then that network's categories */
+.network-grid.is-compact { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+.selection-summary {
+	display: flex; align-items: center; gap: 10px; margin: -6px 0 16px; padding: 9px 12px; font-size: 0.85rem; color: var(--ink);
+	background: var(--brand-soft); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.selection-summary img { width: 24px; height: 24px; flex-shrink: 0; border-radius: 6px; object-fit: contain; background: #fff; }
+.selection-summary strong { text-transform: uppercase; letter-spacing: 0.03em; }
+.selection-hint { color: var(--ink-soft); }
+.category-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.category-option {
+	padding: 9px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--ink);
+	font-size: 0.78rem; font-weight: 650; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.2; cursor: pointer;
+	transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.category-option:hover { border-color: var(--brand-bright); background: var(--brand-soft); }
+.category-option.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); box-shadow: 0 0 0 2px rgba(60, 11, 91, 0.15); }
+
+/* responsive modal -> bottom sheet content (components/ui/ResponsiveModal) */
+.sheet-title { margin: 0 44px 12px 0; font-size: 1.15rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; text-transform: capitalize; color: var(--ink); }
+.sheet-body .downH2 { min-height: 0; }
+
 /* ==========================================================================
    Auth screens
    ========================================================================== */

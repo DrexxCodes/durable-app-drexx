@@ -74,7 +74,8 @@ export default function BottomSheet({ open, onClose, children }) {
   if (!mounted) return null;
 
   return createPortal(
-    <div className={`bs-root${shown ? " is-open" : ""}`}>
+    // data-no-ptr: a pull down inside a sheet must not trigger the page's pull-to-refresh
+    <div className={`bs-root${shown ? " is-open" : ""}`} data-no-ptr>
       <div className="bs-backdrop" onClick={onClose} aria-hidden="true" />
       <div ref={sheetRef} className="bs-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div

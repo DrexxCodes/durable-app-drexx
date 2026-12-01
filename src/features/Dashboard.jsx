@@ -1,19 +1,21 @@
 import React, { useContext, useEffect, useState } from "react";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
-import { FiBell, FiGrid, FiTrendingDown } from "react-icons/fi";
+// Client request: notifications / products / total expenses cards hidden from the dashboard home.
+// Imports kept (commented) so they can be restored together with the JSX below.
+// import { FiBell, FiGrid, FiTrendingDown } from "react-icons/fi";
 import { GlobalState } from "@/Data/Context";
 import Container from "@/components/ui/Container";
 import BalanceCard from "@/components/dashboard/BalanceCard";
-import StatCard from "@/components/dashboard/StatCard";
+// import StatCard from "@/components/dashboard/StatCard";
 import QuickActions from "@/components/dashboard/QuickActions";
-import { useNavigate } from "@/lib/router";
+// import { useNavigate } from "@/lib/router";
 import TransactionsFolder from "./Transactions";
 import { BecomeAgent } from "./Settings";
 
 const Dashboard = ({ summary }) => {
 	const { setStateName, auth, usecase } = useContext(GlobalState);
-	const navigate = useNavigate();
+	// const navigate = useNavigate();
 	const [isRequest, setIsRequest] = useState("");
 
 	useEffect(() => {
@@ -48,6 +50,7 @@ const Dashboard = ({ summary }) => {
 					<div className="dash-main">
 						<BalanceCard balance={summary.balance} expenses={summary.expenses} />
 
+						{/* Hidden per client request (notifications, products, total expenses)
 						<div className="stat-grid stat-grid-2">
 							<StatCard
 								icon={<FiBell size={20} />}
@@ -69,6 +72,7 @@ const Dashboard = ({ summary }) => {
 								tone="rose"
 							/>
 						</div>
+						*/}
 
 						{!user?.isAdmin && upgrades.length > 0 && (
 							<div className="d-flex flex-wrap gap-2">
