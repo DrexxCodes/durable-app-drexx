@@ -264,8 +264,9 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 				price = item?.topuserPrice || item?.price;
 			if (auth?.user?.privilege === "topuser")
 				price = item?.topuserPrice || item?.price;
+			// Reseller rate == API rate: apiPrice first, then the older resellerPrice
 			if (auth?.user?.privilege === "reseller")
-				price = item?.resellerPrice || item?.price;
+				price = item?.apiPrice || item?.resellerPrice || item?.price;
 			if (auth?.user?.privilege === "standalone")
 				price = item?.standalonePrice || item?.price;
 			setBuy({
@@ -1070,8 +1071,10 @@ let UserDataRecurrence = ({ item, index, setIsBuy }) => {
 				className="col textTrunc my-auto d-flex fontReduceMini myCursor align-items-center justify-content-between py-1 py-md-0">
 				<span className="fontReduce d-md-none Lexend">Reseller:</span>
 
-				{item?.resellerPrice
-					? numberWithCommas(Number(item?.resellerPrice).toFixed(2))
+				{item?.apiPrice || item?.resellerPrice
+					? numberWithCommas(
+							Number(item?.apiPrice || item?.resellerPrice).toFixed(2)
+					  )
 					: 0}
 			</div>
 			{["Teetop Digitals", "TEETOP DIGITALS"]?.includes(

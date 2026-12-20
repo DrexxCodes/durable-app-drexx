@@ -28,7 +28,7 @@ export const getNavItems = () => [
   { name: "Notifications", short: "Alerts", url: "/notifications", icon: FiBell, show: true },
   { name: "Activity", short: "Activity", url: "/activities", icon: FiActivity, show: true },
   { name: "FAQs", short: "FAQs", url: "/faqs", icon: FiHelpCircle, show: true },
-  { name: "API Documentation", short: "API Docs", url: "/documentation", icon: FiCode, show: true },
+  { name: "Developer", short: "Developer", url: "/developer", icon: FiCode, show: true },
 ];
 
 export const SECONDARY_NAV = [

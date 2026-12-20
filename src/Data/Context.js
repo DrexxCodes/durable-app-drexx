@@ -228,8 +228,8 @@ const DataProvider = ({
 			show: true,
 		},
 		{
-			name: "Api Documentation",
-			url: "/documentation",
+			name: "Developer",
+			url: "/developer",
 			icon: <BsCodeSlash className="icon" size={24} />,
 			show: true,
 		},

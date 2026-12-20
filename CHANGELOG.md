@@ -1,5 +1,16 @@
 # Changelog
 
+## API screen: test key, webhook, base URLs; reseller sees the API price
+
+- `features/Products/data.js`: a reseller's price in the buy dialog (and the "Reseller" column) is `apiPrice`, then `resellerPrice`,
+  then `price`, matching what the backend now charges.
+- `views/app/documentation.jsx` is now thin and renders the new `features/ApiAccess` panel: live key and test key (hidden by default,
+  show/copy), webhook URL (save / remove, errors from the server shown as toasts), the live and sandbox base URLs, the rate tier the
+  user is on, and the list of endpoints. Generating new keys asks for confirmation because it replaces both keys.
+- The endpoint list and notes on the API screen follow the new public contract (`Token` header, `/user/`, `/data/`, `/topup/`, `/billpayment/`, requery by reference, network ids, 24h duplicate protection).
+- New files: `constants/apiAccess.js` (URLs from `REACT_APP_GATEWAY_URL` / `REACT_APP_SANDBOX_URL`, endpoint list, rate notes),
+  `hooks/useApiAccess.js` (copy, webhook save/remove), `features/ApiAccess/{index,KeyRow,WebhookCard,EndpointsCard}.jsx`.
+
 ## Wallet page: sheet / drawer, new fund button, manual funding hidden
 - **Bottom sheet on phones, side drawer on larger screens:** new `components/ui/SideDrawer.jsx` (right-hand panel, slides in,
   closes on backdrop / Esc / X) and `components/ui/ResponsiveDrawer.jsx`, a drop-in for `ModalComponents` that renders the

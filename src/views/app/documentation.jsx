@@ -1,13 +1,12 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { GlobalState } from "@/Data/Context";
 import Container from "@/components/ui/Container";
-import { Buttons } from "@/Utils";
 import { ProductList } from "@/features/Dashboard";
+import ApiAccessPanel from "@/features/ApiAccess";
 
 const Documentation = () => {
-	let { setStateName, documentation, manageDocumentation } =
-			useContext(GlobalState),
-		[loading, setLoading] = useState(false);
+	let { setStateName, documentation, manageDocumentation, auth } =
+		useContext(GlobalState);
 
 	useEffect(() => {
 		setStateName("API Documentation");
@@ -31,37 +30,11 @@ const Documentation = () => {
 							</span>
 						</a>
 						<div className="py-5">
-							{documentation?.doc ? (
-								<>
-									<div className="list-group-item-light py-3 row mx-0 text2p mb-3 fw-bold">
-										<p className="col-md-6 my-0" style={{ fontSize: "1.2rem" }}>
-											Authorization
-										</p>
-										<p className="col-md-6 my-0" style={{ fontSize: "1.3rem" }}>
-											Bearer {documentation?.doc?.live_key}
-										</p>
-									</div>
-								</>
-							) : (
-								<p>
-									You have not genetated an API KEY yet, Generate api key below
-								</p>
-							)}
-							<Buttons
-								title={
-									documentation?.doc
-										? "Generate new API key"
-										: "Generate API Key"
-								}
-								css="btn-primary1 text-capitalize p-3 px-md-5"
-								width={"w-auto ms-auto"}
-								onClick={async () => {
-									setLoading(true);
-									await manageDocumentation("post");
-									setLoading(false);
-								}}
-								style={{ borderRadius: "30px" }}
-								loading={loading}
+							<ApiAccessPanel
+								doc={documentation?.doc}
+								privilege={auth?.user?.privilege}
+								generate={manageDocumentation}
+								refresh={() => manageDocumentation()}
 							/>
 						</div>
 					</div>

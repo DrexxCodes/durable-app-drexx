@@ -17,7 +17,9 @@ export const appRoutes = {
   converter: load(() => import("@/views/app/converter")),
   faqs: load(() => import("@/views/app/faqs")),
   activities: load(() => import("@/views/app/activities")),
-  documentation: load(() => import("@/views/app/documentation")),
+  developer: load(() => import("@/views/app/developer")),
+  // old URL kept so existing bookmarks and the docs site link still land on the page
+  documentation: load(() => import("@/views/app/developer")),
   wallets: load(() => import("@/views/app/wallets")),
   "wallets/bonus": load(() => import("@/views/app/wallets/bonus")),
   "wallets/commissions": load(() => import("@/views/app/wallets/commissions")),
