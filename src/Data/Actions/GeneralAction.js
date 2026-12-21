@@ -1,6 +1,7 @@
 import axios from "axios";
 import { toast } from "react-toastify";
 import { returnErrors } from "@/Data/Reducer/ErrorReducer";
+import { toErrorList, isUnconfirmed } from "@/lib/requestError";
 import {
 	ADD_AIRTIME,
 	ADD_AIRTIME_CONVERTER,
@@ -266,6 +267,8 @@ export const buyServices = (type, data) => async dispatch => {
 			{
 				baseURL: useURL2 || useURL,
 				// baseURL: type === "data" ? useURL2 || useURL : useURL,
+				// Never wait forever: the server can hold a purchase for over a minute while the provider answers.
+				timeout: 100000,
 			}
 		);
 
@@ -297,8 +300,12 @@ export const buyServices = (type, data) => async dispatch => {
 	} catch (err) {
 		if (err) console.log({ err });
 		if (err) console.log(err?.response ? err?.response?.data : err?.message);
-		let error = err.response?.data?.error;
-		if (error) dispatch(returnErrors({ error, status: err?.response?.status }));
+		// Always tell the customer what happened: a dropped connection, a timeout or a proxy page used to leave
+		// the button spinning and then stopping with nothing on screen (see lib/requestError.js).
+		const error = toErrorList(err, { purchase: true });
+		dispatch(returnErrors({ error, status: err?.response?.status }));
+		// The wallet may already have been debited when the answer never arrived: refresh it.
+		if (isUnconfirmed(err)) dispatch(getWalletBalance());
 		// error.forEach(error =>
 		// 	error?.param
 		// 		? error?.param !== "suggestion" &&
@@ -325,8 +332,7 @@ export const buyServices = (type, data) => async dispatch => {
 					? ADD_BIZ_FAIL
 					: null,
 		});
-		if (err?.response?.status === 429 || err?.response?.status === 405)
-			toast.error(err?.response?.data ? err?.response?.data : err?.message);
+		// (the old 429 / 405 toast is gone: the error dialog above already shows those answers)
 	}
 };
 

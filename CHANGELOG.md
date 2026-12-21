@@ -1,5 +1,13 @@
 # Changelog
 
+## Buy button: always show what happened (dropped connection, timeout, proxy page, rate limit)
+
+Symptom (seen on Airtel): the buy button spun, then stopped with no message. The error dialog only opened when the server answered with `{ error: [...] }`; a dropped connection, a timeout, a 502/504 HTML page or a plain-text answer produced nothing, and the customer could not tell whether they had been charged.
+
+- New `lib/requestError.js`: `toErrorList(err, { purchase })` turns any failed request into the `[{ msg, param }]` list `GlobalModals` already shows, and `isUnconfirmed(err)` says when the outcome is unknown (no answer, timeout, 502/503/504/524). For an unknown purchase the message tells the customer it may still be processing and to check transaction history before retrying.
+- `Data/Actions/GeneralAction.js` `buyServices` (data, airtime, cables, electricity, education, bulk SMS, biz, airtime pin): always dispatches the error dialog, refreshes the wallet balance when the outcome is unknown, and uses a 100s request timeout so it never hangs forever. The old 429/405 toast (it pushed the raw response into a toast) is removed; the dialog now carries those answers.
+- `features/Products/data.js`: only one data purchase request at a time. The PIN box submits on the 4th digit and the button could be tapped again during a slow purchase.
+
 ## API screen: test key, webhook, base URLs; reseller sees the API price
 
 - `features/Products/data.js`: a reseller's price in the buy dialog (and the "Reseller" column) is `apiPrice`, then `resellerPrice`,

@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-escape */
-import React, { useContext, useEffect, useState, Fragment } from "react";
+import React, { useContext, useEffect, useRef, useState, Fragment } from "react";
 import Container from "@/components/ui/Container";
 import { ModalComponents } from "@/components/ui/Modal";
 import ResponsiveModal from "@/components/ui/ResponsiveModal";
@@ -220,9 +220,14 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 		setState(data?.dataToBuy);
 	}, [data?.dataToBuy]);
 
+	// The PIN box submits by itself on the 4th digit and the button can be tapped again while a slow
+	// purchase is still running: only one purchase request at a time.
+	const submitting = useRef(false);
 	let handleSubmit = async e => {
 		e?.preventDefault();
 		if (!buy?.phone) return;
+		if (submitting.current) return;
+		submitting.current = true;
 		setLoading(true);
 		let newBuy = buy;
 		if (buy?.name?.includes("SMILE")) {
@@ -233,8 +238,12 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 					buy?.user?.AccountList?.Account?.[0]?.AccountId,
 			};
 		}
-		await buyServices("data", newBuy);
-		setLoading(false);
+		try {
+			await buyServices("data", newBuy);
+		} finally {
+			submitting.current = false;
+			setLoading(false);
+		}
 		setSubmit(true);
 	};
 
