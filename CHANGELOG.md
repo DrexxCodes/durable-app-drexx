@@ -1,5 +1,9 @@
 # Changelog
 
+## Lost-connection message now says how fast it failed
+
+- `lib/requestError.js` / `buyServices`: the "we lost connection" message ends with a short tag such as `(ERR_NETWORK, 4s)`: the error code and how many seconds the request waited. Failing within a second or two points at the buy host being blocked / unreachable on that network; failing after 20-60s points at the connection being dropped while waiting for the provider.
+
 ## Buy button: always show what happened (dropped connection, timeout, proxy page, rate limit)
 
 Symptom (seen on Airtel): the buy button spun, then stopped with no message. The error dialog only opened when the server answered with `{ error: [...] }`; a dropped connection, a timeout, a 502/504 HTML page or a plain-text answer produced nothing, and the customer could not tell whether they had been charged.

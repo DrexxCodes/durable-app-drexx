@@ -28,7 +28,7 @@ export const isUnconfirmed = err => {
 export const UNCONFIRMED_PURCHASE_MSG =
   "We lost connection before we could confirm your purchase, so it may still be processing. Please check your transaction history before trying again.";
 
-export const toErrorList = (err, { purchase = false } = {}) => {
+export const toErrorList = (err, { purchase = false, elapsedMs } = {}) => {
   const res = err?.response;
   const data = res?.data;
 
@@ -45,11 +45,16 @@ export const toErrorList = (err, { purchase = false } = {}) => {
 
   // 3. No usable answer.
   if (isUnconfirmed(err)) {
+    // A short code + seconds waited tells support whether the connection was refused at once (host blocked /
+    // DNS) or cut after a long wait (idle connection dropped by the network).
+    const code = err?.code || (err?.response ? `HTTP ${err.response.status}` : "NO_RESPONSE");
+    const tag = elapsedMs !== undefined ? ` (${code}, ${Math.round(elapsedMs / 1000)}s)` : "";
     return [
       {
-        msg: purchase
-          ? UNCONFIRMED_PURCHASE_MSG
-          : "Network problem. Please check your connection and try again.",
+        msg:
+          (purchase
+            ? UNCONFIRMED_PURCHASE_MSG
+            : "Network problem. Please check your connection and try again.") + tag,
         param: "network",
       },
     ];

@@ -258,6 +258,7 @@ export const getServicesHistory = (type, data) => async dispatch => {
 };
 
 export const buyServices = (type, data) => async dispatch => {
+	const startedAt = Date.now();
 	try {
 		let res = await axios.post(
 			`/api/v1/${type}/${
@@ -302,7 +303,7 @@ export const buyServices = (type, data) => async dispatch => {
 		if (err) console.log(err?.response ? err?.response?.data : err?.message);
 		// Always tell the customer what happened: a dropped connection, a timeout or a proxy page used to leave
 		// the button spinning and then stopping with nothing on screen (see lib/requestError.js).
-		const error = toErrorList(err, { purchase: true });
+		const error = toErrorList(err, { purchase: true, elapsedMs: Date.now() - startedAt });
 		dispatch(returnErrors({ error, status: err?.response?.status }));
 		// The wallet may already have been debited when the answer never arrived: refresh it.
 		if (isUnconfirmed(err)) dispatch(getWalletBalance());
