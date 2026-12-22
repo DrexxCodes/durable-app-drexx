@@ -1,5 +1,16 @@
 # Changelog
 
+## Session check, airtime selection, fresh buy dialogs, purchase feedback
+
+- On start-up the saved login is verified with the server. A rejected token signs out and opens login (`lib/session.js`, `expireSession`). If the server cannot be reached, a "Try again" screen keeps the login.
+- The login is re-checked when the app returns to the foreground or reconnects (`hooks/useSessionHeartbeat.js`). Any request answered with a dead session signs out. Tabs stay in step.
+- Guests no longer call `GET /user`.
+- Airtime: "You selected: {network}" under the network logos (`components/products/SelectedNetwork.jsx`).
+- Closing a buy dialog (data, airtime, airtime PIN, cable, electricity, education, bulk SMS) starts it again from the first step (`hooks/useResetOnClose.js`).
+- A dialog closes only when the order was accepted (a failed one could close it, or reopen a closed one). After a failure the PIN box is cleared for another try.
+- One purchase request at a time per product (was data only).
+- Progress text while an order is being delivered (`components/products/PurchaseProgress.jsx`).
+
 ## Social media services
 
 - New Social Media product: pick a service, enter link and quantity, confirm with PIN, follow order progress.

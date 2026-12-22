@@ -5,6 +5,7 @@ import { getNavItems } from "@/constants/navigation";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useIdleLogout } from "@/hooks/useIdleLogout";
 import { useCatalogRefresh } from "@/hooks/useCatalogRefresh";
+import { useSessionHeartbeat } from "@/hooks/useSessionHeartbeat";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import BottomNav from "./BottomNav";
@@ -37,6 +38,7 @@ export default function AppShell({ children }) {
     navigate("/");
   };
   useIdleLogout(handleLogout);
+  useSessionHeartbeat(); // re-check the login whenever the app comes back to the front
 
   return (
     <div className={`app-shell ${collapsed ? "sidebar-collapsed" : ""}`}>

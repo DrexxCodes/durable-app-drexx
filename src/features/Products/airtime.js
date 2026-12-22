@@ -9,6 +9,9 @@ import { TransactionDetails, NewPaginate } from "@/features/Transactions";
 import { TransactionPinBox } from "@/features/Products/AutoBuy";
 import axios from "axios";
 import { ClipLoader } from "react-spinners";
+import SelectedNetwork from "@/components/products/SelectedNetwork";
+import PurchaseProgress from "@/components/products/PurchaseProgress";
+import { useResetOnClose } from "@/hooks/useResetOnClose";
 
 const Airtime = () => {
 	// the buy dialog opens as soon as the page does (no extra "buy airtime" tap); the button reopens it after closing
@@ -100,7 +103,6 @@ const Airtime = () => {
 		},
 		[state, setState] = useState(init),
 		[loading, setLoading] = useState(false),
-		[submit, setSubmit] = useState(false),
 		{ resp, loading: validateLoading } = useNumberValidation({
 			phone: state?.phone,
 		}),
@@ -133,23 +135,19 @@ const Airtime = () => {
 						},
 					],
 				});
+			if (loading) return;
 			setLoading(true);
-			await buyServices("airtime", state);
+			const ok = await buyServices("airtime", state);
 			setLoading(false);
-			setSubmit(true);
+			if (ok) setIsOpen(false);
+			else setState(prev => ({ ...prev, pin: "" }));
 		},
 		[buyActive, setBuyActive] = useState(0);
 
-	useEffect(() => {
-		if (airtimes?.isAdded && submit) {
-			setIsOpen(false);
-			setSubmit(false);
-			setState(init);
-			// start the next purchase from a clean form, not the old confirm / PIN screen
-			setBuyActive(0);
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [airtimes?.isAdded, submit]);
+	useResetOnClose(isOpen, () => {
+		setState(init);
+		setBuyActive(0);
+	});
 
 	useEffect(() => {
 		if (state?.phone?.length === 11 && resp) {
@@ -252,6 +250,7 @@ const Airtime = () => {
 									}
 									style={{ borderRadius: "30px" }}
 								/>
+								<PurchaseProgress active={loading} />
 							</div>
 						</>
 					) : (
@@ -264,6 +263,7 @@ const Airtime = () => {
 										setState({ ...state, network: i });
 									}}
 								/>
+								<SelectedNetwork name={state?.network} />
 							</div>
 							<div className="mb-4">
 								<label htmlFor="value">Amount</label>

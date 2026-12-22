@@ -3,6 +3,7 @@ import Container from "@/components/ui/Container";
 import { GlobalState } from "@/Data/Context";
 import { Buttons, OtpComponent } from "@/Utils";
 import { ModalComponents } from "@/components/ui/Modal";
+import PurchaseProgress from "@/components/products/PurchaseProgress";
 
 export var monthday = [
 	1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
@@ -101,6 +102,7 @@ export const TransactionPinBox = ({
 					}}
 					style={{ borderRadius: "30px" }}
 				/>
+				<PurchaseProgress active={loading} />
 			</div>
 		</div>
 	);

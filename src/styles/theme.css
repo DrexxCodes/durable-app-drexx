@@ -611,3 +611,13 @@ html, body { overscroll-behavior-y: contain; }
    pan-x pan-y keeps normal scrolling and horizontally scrollable tables; elements with their own touch-action
    (e.g. the bottom-sheet grab handle) still win because touch-action intersects down the tree. */
 html, body { touch-action: pan-x pan-y; }
+
+/* session check failed (components/session/SessionRetry) */
+.session-retry { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.session-retry-card {
+	width: min(100%, 360px); padding: 28px; text-align: center; color: var(--ink);
+	background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+
+/* running purchase (components/products/PurchaseProgress) */
+.purchase-progress { margin: 12px 0 0; text-align: center; font-size: 0.85rem; color: var(--ink-soft); }

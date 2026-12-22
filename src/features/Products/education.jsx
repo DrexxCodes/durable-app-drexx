@@ -7,6 +7,7 @@ import LoadMore, { BottomTab } from "@/features/LoadMore";
 import { useValidation } from "@/Data/useFetch";
 import { TransactionDetails, NewPaginate } from "@/features/Transactions";
 import { TransactionPinBox } from "@/features/Products/AutoBuy";
+import { useResetOnClose } from "@/hooks/useResetOnClose";
 
 const Education = () => {
 	let [isOpen, setIsOpen] = useState(false),
@@ -64,9 +65,10 @@ const Education = () => {
 		handleSubmit = async e => {
 			e?.preventDefault();
 			setLoading(true);
-			await buyServices("education", state);
+			const ok = await buyServices("education", state);
 			setLoading(false);
-			setSubmit(true);
+			if (ok) setSubmit(true);
+			else setState(prev => ({ ...prev, pin: "" }));
 		};
 
 	useEffect(() => {
@@ -129,11 +131,16 @@ const Education = () => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [state?.type, education?.educationToBuy]);
 
+	useResetOnClose(isOpen, () => {
+		setState(init);
+		setBuyActive(0);
+		setSubmit(false);
+	});
+
 	useEffect(() => {
 		if (education?.isAdded && submit) {
 			setIsOpen(false);
 			setSubmit(false);
-			setState(init);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [education?.isAdded, submit]);

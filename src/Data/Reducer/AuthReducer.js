@@ -8,6 +8,7 @@ import {
 	LOGOUT,
 	REGISTER_USER,
 	REGISTER_USER_FAIL,
+	SESSION_EXPIRED,
 	TOKEN,
 	TOKEN_2FA,
 	UPDATE_PASSWORD,
@@ -78,11 +79,14 @@ const AuthReducer = (state = initialState, { type, payload, is2FAType }) => {
 				loading: false,
 				checked: true,
 				isAuth: false,
+				offline: !!payload?.offline, // could not ask the server: keep the login and offer a retry
 			};
 		case GET_USER_LOADING:
 			return {
 				...state,
 				loading: true,
+				offline: false,
+				checked: state.user ? state.checked : false,
 			};
 		case UPDATE_USER:
 			return {
@@ -97,6 +101,7 @@ const AuthReducer = (state = initialState, { type, payload, is2FAType }) => {
 		case UPDATE_PASSWORD_FAIL:
 			return { ...state, isPassword: false };
 		case LOGOUT:
+		case SESSION_EXPIRED:
 			localStorage.removeItem(TOKEN);
 			// initialState.token is the value read at page load; after logout there is none
 			return { ...initialState, token: null, checked: true };

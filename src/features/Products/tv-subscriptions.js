@@ -7,6 +7,7 @@ import { useValidation } from "@/Data/useFetch";
 import LoadMore, { BottomTab } from "@/features/LoadMore";
 import { TransactionDetails, NewPaginate } from "@/features/Transactions";
 import { TransactionPinBox } from "@/features/Products/AutoBuy";
+import { useResetOnClose } from "@/hooks/useResetOnClose";
 
 const TVSub = () => {
 	let {
@@ -164,15 +165,22 @@ const TVSub = () => {
 		};
 		console.log({ send, state });
 		setLoading(true);
-		await buyServices("cables", send);
+		const ok = await buyServices("cables", send);
 		setLoading(false);
-		setSubmit(true);
+		if (ok) setSubmit(true);
+		else setState(prev => ({ ...prev, pin: "" }));
 	};
+
+	useResetOnClose(isOpen, () => {
+		setState(init);
+		setBuyActive(0);
+		setSubmit(false);
+		setClickedData(null);
+	});
 
 	useEffect(() => {
 		if (submit && cables?.isAdded) {
-			toggle();
-			setState(init);
+			setIsOpen(false);
 			setSubmit(false);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps

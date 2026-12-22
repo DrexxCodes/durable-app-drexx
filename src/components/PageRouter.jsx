@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useParams } from "@/lib/router";
 import { publicRoutes, appRoutes, resolvePageName, GUEST_PAGES } from "@/config/routes";
 import { useAuthRedirects } from "@/hooks/useAuthRedirects";
 import PageLoader from "@/components/ui/PageLoader";
+import SessionRetry from "@/components/session/SessionRetry";
 import ErrorPage from "@/features/ErrorPage";
 import AppHome from "@/views/app/home";
 import Landing from "@/components/landing/Landing";
@@ -33,6 +34,9 @@ export default function PageRouter() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, auth?.isAuth, navigate, errors?.errorText]);
+
+  // Saved login, but the server could not be reached to confirm it.
+  if (auth?.offline && auth?.token && !auth?.user) return <SessionRetry />;
 
   // A stored token is still being verified: don't flash landing / 404 / login.
   if (!sessionReady && !auth?.user) return <PageLoader fullscreen />;

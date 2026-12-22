@@ -7,7 +7,6 @@ import {
 	GET_USER,
 	GET_USER_LOADING,
 	GET_USER_FAIL,
-	GET_ERRORS_TEXT,
 	REGISTER_USER,
 	UPDATE_USER,
 	REGISTER_USER_FAIL,
@@ -17,7 +16,10 @@ import {
 	SET_SUCCESS,
 	LOGIN_USER_2FA,
 	TOKEN_2FA,
+	SESSION_EXPIRED,
 } from "@/Data/Actions/ActionTypes";
+import { isSessionRejection } from "@/lib/session";
+import { SESSION_ENDED_NOTICE } from "@/constants/session";
 import { SetAuthToken, useURL, useURL4 } from "@/Data/Config";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -37,22 +39,29 @@ import { manageFaqs, manageManualBanks, getNotify } from "@/Data/Actions/Notific
 
 // LOGOUT
 export const logoutUser = () => async dispatch => {
+	const token = localStorage.getItem(TOKEN);
+	dispatch({ type: LOGOUT });
+	SetAuthToken(null);
+	dispatch(clearErrors());
+	if (!token) return;
 	try {
-		dispatch({ type: LOGOUT });
-		axios.post(
+		await axios.post(
 			`/api/v1/user/logout`,
 			{},
-			{
-				baseURL: useURL4 || useURL,
-				// baseURL: type === "data" ? useURL2 || useURL : useURL,
-			}
+			{ baseURL: useURL4 || useURL, headers: { "Authorization": token, "frontend-source": "webuser" } }
 		);
 	} catch (err) {
-		if (err) console.log(err.response?.data?.error, { err });
-		if (err?.response?.status === 429) toast.error(err?.response?.data);
-		dispatch({ type: GET_USER_FAIL });
+		// already signed out on this device; nothing to tell the user
+		console.log(err.response?.data?.error || err.message);
 	}
+};
+
+// The server no longer accepts this login (replaced, expired or signed out elsewhere).
+export const expireSession = () => dispatch => {
+	dispatch({ type: SESSION_EXPIRED });
+	SetAuthToken(null);
 	dispatch(clearErrors());
+	toast.info(SESSION_ENDED_NOTICE, { toastId: "session-ended", autoClose: 6000 });
 };
 
 // Login used to fire 16 requests at once. Browsers only run ~6 per host, so the
@@ -101,8 +110,10 @@ const bootstrapAfterLogin = dispatch => {
 
 // GET USER INFO
 export const loadUser = () => async dispatch => {
-	let token = localStorage.getItem(TOKEN);
-	if (token) SetAuthToken(token);
+	const token = localStorage.getItem(TOKEN);
+	// guests have nothing to verify: skip the request
+	if (!token) return dispatch({ type: GET_USER_FAIL });
+	SetAuthToken(token);
 
 	dispatch({ type: GET_USER_LOADING });
 	dispatch(clearErrors());
@@ -129,17 +140,14 @@ export const loadUser = () => async dispatch => {
 			dispatch({ type: GET_USER_FAIL });
 		}
 	} catch (err) {
-		if (err) console.log(err.response?.data?.error, { err });
-		if (err?.response?.status === 429) toast.error(err?.response?.data);
-		dispatch({ type: GET_USER_FAIL });
-		dispatch({
-			type: GET_ERRORS_TEXT,
-			payload: err?.response?.data?.error
-				? err?.response?.data?.error?.[0]?.msg
-				: err?.response?.data
-				? err?.response?.data
-				: err?.message,
-		});
+		console.log(err.response?.data?.error || err.message);
+		// Rejected login: the session guard has usually cleared it already.
+		if (isSessionRejection(err)) {
+			if (!err.sessionEnded) dispatch(expireSession());
+			return;
+		}
+		// No proof either way (offline, server down, rate limit): keep the token and let the user retry.
+		dispatch({ type: GET_USER_FAIL, payload: { offline: true } });
 	}
 };
 

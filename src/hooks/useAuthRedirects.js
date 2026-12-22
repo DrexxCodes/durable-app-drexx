@@ -20,7 +20,7 @@ const APP_AREAS = new Set(Object.keys(appRoutes).map(key => key.split("/")[0]));
 export function useAuthRedirects({ auth, page, isRoot, pathname, search }) {
   const navigate = useNavigate();
 
-  const sessionReady = !auth?.token || !!auth?.checked || !!auth?.user;
+  const sessionReady = !auth?.token || (!!auth?.checked && !auth?.offline) || !!auth?.user;
   const isAppArea = !isRoot && APP_AREAS.has(page);
   const standalone = useMemo(() => (typeof window !== "undefined" ? isStandalone() : false), []);
 

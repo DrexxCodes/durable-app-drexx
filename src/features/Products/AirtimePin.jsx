@@ -7,6 +7,7 @@ import LoadMore, { BottomTab } from "@/features/LoadMore";
 import { TransactionDetails, NewPaginate } from "@/features/Transactions";
 import { NetworkList } from "@/features/Products/airtime";
 import { TransactionPinBox } from "@/features/Products/AutoBuy";
+import { useResetOnClose } from "@/hooks/useResetOnClose";
 
 const Airtime = () => {
 	let [isOpen, setIsOpen] = useState(false),
@@ -120,17 +121,23 @@ const Airtime = () => {
 					],
 				});
 			setLoading(true);
-			await buyServices("airtime_pin", state);
+			const ok = await buyServices("airtime_pin", state);
 			setLoading(false);
-			setSubmit(true);
+			if (ok) setSubmit(true);
+			else setState(prev => ({ ...prev, pin: "" }));
 		},
 		[buyActive, setBuyActive] = useState(0);
+
+	useResetOnClose(isOpen, () => {
+		setState(init);
+		setBuyActive(0);
+		setSubmit(false);
+	});
 
 	useEffect(() => {
 		if (airtimes_pin?.isAdded && submit) {
 			setIsOpen(false);
 			setSubmit(false);
-			setState(init);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [airtimes_pin?.isAdded, submit]);

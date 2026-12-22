@@ -6,6 +6,7 @@ import { GlobalState } from "@/Data/Context";
 import LoadMore, { BottomTab } from "@/features/LoadMore";
 import { TransactionDetails, NewPaginate } from "@/features/Transactions";
 import { TransactionPinBox } from "@/features/Products/AutoBuy";
+import { useResetOnClose } from "@/hooks/useResetOnClose";
 import { toast } from "react-toastify";
 
 const BulkSMS = () => {
@@ -66,17 +67,23 @@ const BulkSMS = () => {
 					],
 				});
 			setLoading(true);
-			await buyServices("bulk_sms", state);
+			const ok = await buyServices("bulk_sms", state);
 			setLoading(false);
-			setSubmit(true);
+			if (ok) setSubmit(true);
+			else setState(prev => ({ ...prev, pin: "" }));
 		},
 		[buyActive, setBuyActive] = useState(0);
+
+	useResetOnClose(isOpen, () => {
+		setState(init);
+		setBuyActive(0);
+		setSubmit(false);
+	});
 
 	useEffect(() => {
 		if (bulk_sms?.isAdded && submit) {
 			setIsOpen(false);
 			setSubmit(false);
-			setState(init);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [bulk_sms?.isAdded, submit]);

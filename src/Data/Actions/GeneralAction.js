@@ -257,7 +257,14 @@ export const getServicesHistory = (type, data) => async dispatch => {
 	}
 };
 
+// The PIN box submits on the 4th digit and the button can be tapped again during a slow purchase:
+// only one request per product at a time.
+const purchasesInFlight = new Set();
+
+/** Resolves true only when the server accepted the order. */
 export const buyServices = (type, data) => async dispatch => {
+	if (purchasesInFlight.has(type)) return false;
+	purchasesInFlight.add(type);
 	const startedAt = Date.now();
 	try {
 		let res = await axios.post(
@@ -298,9 +305,12 @@ export const buyServices = (type, data) => async dispatch => {
 		// dispatch(getWalletHistory("wallet"));
 		// dispatch(getWalletHistory("commission"));
 		dispatch({ type: SET_SUCCESS, payload: res?.data?.msg });
+		return true;
 	} catch (err) {
 		if (err) console.log({ err });
 		if (err) console.log(err?.response ? err?.response?.data : err?.message);
+		// the session guard already logged out and said why
+		if (err.sessionEnded) return false;
 		// Always tell the customer what happened: a dropped connection, a timeout or a proxy page used to leave
 		// the button spinning and then stopping with nothing on screen (see lib/requestError.js).
 		const error = toErrorList(err, { purchase: true, elapsedMs: Date.now() - startedAt });
@@ -334,6 +344,9 @@ export const buyServices = (type, data) => async dispatch => {
 					: null,
 		});
 		// (the old 429 / 405 toast is gone: the error dialog above already shows those answers)
+		return false;
+	} finally {
+		purchasesInFlight.delete(type);
 	}
 };
 

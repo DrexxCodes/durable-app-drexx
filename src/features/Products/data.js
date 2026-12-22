@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-escape */
-import React, { useContext, useEffect, useRef, useState, Fragment } from "react";
+import React, { useContext, useEffect, useState, Fragment } from "react";
 import Container from "@/components/ui/Container";
 import { ModalComponents } from "@/components/ui/Modal";
 import ResponsiveModal from "@/components/ui/ResponsiveModal";
@@ -12,6 +12,8 @@ import { TransactionDetails, NewPaginate } from "@/features/Transactions";
 import { useNumberValidation } from "@/features/Products/airtime";
 import { TransactionPinBox } from "@/features/Products/AutoBuy";
 import { useValidation } from "@/Data/useFetch";
+import { useResetOnClose } from "@/hooks/useResetOnClose";
+import PurchaseProgress from "@/components/products/PurchaseProgress";
 import { ClipLoader } from "react-spinners";
 
 export let validateEmail = email => {
@@ -57,6 +59,10 @@ const Data = () => {
 		toggleTransfer = () => {
 			setIsTransfer(!isTransfer);
 			if (isBuy) setIsBuy(false);
+		},
+		closeTransfer = () => {
+			setIsTransfer(false);
+			setIsBuy(false);
 		};
 
 	useEffect(() => {
@@ -101,14 +107,14 @@ const Data = () => {
 				)}
 			</Container>
 			<MakePin isOpen={isPin} back={togglePin} />
-			<MakeTransfer isOpen={isTransfer} back={toggleTransfer} datum={isBuy} />
+			<MakeTransfer isOpen={isTransfer} back={toggleTransfer} close={closeTransfer} datum={isBuy} />
 		</div>
 	);
 };
 
 export default Data;
 
-const MakeTransfer = ({ isOpen, back, datum }) => {
+const MakeTransfer = ({ isOpen, back, close, datum }) => {
 	const {
 		data,
 		category,
@@ -131,7 +137,6 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 		[buy, setBuy] = useState(init),
 		[loading, setLoading] = useState(false),
 		[type, setType] = useState([]),
-		[submit, setSubmit] = useState(false),
 		{
 			resp,
 			loading: validateNumberLoading,
@@ -220,14 +225,9 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 		setState(data?.dataToBuy);
 	}, [data?.dataToBuy]);
 
-	// The PIN box submits by itself on the 4th digit and the button can be tapped again while a slow
-	// purchase is still running: only one purchase request at a time.
-	const submitting = useRef(false);
 	let handleSubmit = async e => {
 		e?.preventDefault();
-		if (!buy?.phone) return;
-		if (submitting.current) return;
-		submitting.current = true;
+		if (!buy?.phone || loading) return;
 		setLoading(true);
 		let newBuy = buy;
 		if (buy?.name?.includes("SMILE")) {
@@ -238,26 +238,17 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 					buy?.user?.AccountList?.Account?.[0]?.AccountId,
 			};
 		}
-		try {
-			await buyServices("data", newBuy);
-		} finally {
-			submitting.current = false;
-			setLoading(false);
-		}
-		setSubmit(true);
+		const ok = await buyServices("data", newBuy);
+		setLoading(false);
+		if (ok) close();
+		else setBuy(prev => ({ ...prev, pin: "" })); // ready for another try
 	};
 
-	useEffect(() => {
-		if (submit && data?.isAdded) {
-			back();
-			setState(init);
-			// start the next purchase from a clean form, not the old confirm / PIN screen
-			setBuy(init);
-			setBuyActive(0);
-			setSubmit(false);
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [submit, data?.isAdded]);
+	useResetOnClose(isOpen, () => {
+		setBuy(init);
+		setBuyActive(0);
+		setFilterBy("");
+	});
 
 	useEffect(() => {
 		if (buy?.name && buy?.planId) {
@@ -421,6 +412,7 @@ const MakeTransfer = ({ isOpen, back, datum }) => {
 									loading={loading}
 									style={{ borderRadius: "30px" }}
 								/>
+								<PurchaseProgress active={loading} />
 							</div>
 						</>
 					) : (
