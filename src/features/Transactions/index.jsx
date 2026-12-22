@@ -493,6 +493,8 @@ const PDFMode = ({ thisData, setThisData }) => {
 							<>{thisData?.properties?.recipient}</>
 						) : thisData?.type === "data" ? (
 							thisData?.properties?.phone
+						) : thisData?.type === "socials" ? (
+							thisData?.properties?.link
 						) : thisData?.type === "biz" ? (
 							thisData?.properties?.name
 						) : (
@@ -513,7 +515,9 @@ const PDFMode = ({ thisData, setThisData }) => {
 								? thisData?.properties?.network
 								: thisData?.type === "electricity"
 								? thisData?.properties?.disco
-								: thisData?.type === "biz"
+								: thisData?.type === "socials"
+								? `${thisData?.properties?.serviceName} x ${thisData?.properties?.quantity}`
+							: thisData?.type === "biz"
 								? thisData?.properties?.result?.[0]?.rcNumber
 								: thisData?.type === "education"
 								? thisData?.properties?.type
@@ -954,7 +958,9 @@ export const TransactionsData = ({
 									? it?.properties?.disco
 									: it?.type === "education"
 									? it?.properties?.type
-									: it?.type === "biz"
+									: it?.type === "socials"
+									? it?.properties?.serviceName
+								: it?.type === "biz"
 									? it?.properties?.name
 									: it?.type === "bulk_sms"
 									? it?.properties?.message
@@ -975,7 +981,9 @@ export const TransactionsData = ({
 								? it?.properties?.phone
 								: it?.type === "airtime_pin"
 								? it?.properties?.name_on_card
-								: it?.type === "biz"
+								: it?.type === "socials"
+								? it?.properties?.link
+							: it?.type === "biz"
 								? it?.properties?.result?.[0]?.rcNumber
 								: it?.type === "education"
 								? it?.properties?.numberOfPin

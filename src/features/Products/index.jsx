@@ -14,6 +14,8 @@ import { FaGraduationCap, FaMailBulk } from "react-icons/fa";
 import { IoTvSharp } from "react-icons/io5";
 import { AiOutlineSwap } from "react-icons/ai";
 import { SiCoderwall } from "react-icons/si";
+import { FiThumbsUp } from "react-icons/fi";
+import useSocialCatalog from "@/features/Social/useSocialCatalog";
 // import { GiRecycle } from "react-icons/gi";
 
 export let productArr = [
@@ -77,6 +79,15 @@ export let productArr = [
 		link: "/education",
 		color: "linear-gradient(96.86deg, #F2E553 18.88%, #FF9900 125.77%)",
 		icon: <FaGraduationCap className="iconDash text-[#ca8a04]" />,
+		show: true,
+	},
+	{
+		name: "Social Media",
+		accent: "#db2777",
+		link: "/social-media",
+		color: "linear-gradient(90deg, #DE0DE2 16.14%, #880EC2 101.45%)",
+		textColor: "white",
+		icon: <FiThumbsUp className="iconDash" />,
 		show: true,
 	},
 	{
@@ -153,6 +164,9 @@ const Products = () => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [auth?.user]);
 
+	// the super admin can switch social media services off
+	const { enabled: socialsOn } = useSocialCatalog();
+
 	let params = useParams();
 
 	return (
@@ -160,7 +174,7 @@ const Products = () => {
 			<Container>
 				<p className="page-lead">Choose a service to get started.</p>
 				<div className="product-grid">
-					{state?.map((item, i) => (
+					{state?.filter(item => item?.link !== "/social-media" || socialsOn)?.map((item, i) => (
 						<Link
 							key={i}
 							to={

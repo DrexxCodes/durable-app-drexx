@@ -1,5 +1,11 @@
 # Changelog
 
+## Social media services
+
+- New Social Media product: pick a service, enter link and quantity, confirm with PIN, follow order progress.
+- The tile is hidden while the super admin has the product turned off.
+- Transactions list shows social media orders.
+
 ## Lost-connection message now says how fast it failed
 
 - `lib/requestError.js` / `buyServices`: the "we lost connection" message ends with a short tag such as `(ERR_NETWORK, 4s)`: the error code and how many seconds the request waited. Failing within a second or two points at the buy host being blocked / unreachable on that network; failing after 20-60s points at the connection being dropped while waiting for the provider.

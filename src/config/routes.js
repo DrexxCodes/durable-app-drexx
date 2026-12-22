@@ -35,6 +35,7 @@ export const appRoutes = {
   "products/auto-buy": load(() => import("@/views/app/products/auto-buy")),
   "products/biz": load(() => import("@/views/app/products/biz")),
   "products/biz/verify": load(() => import("@/views/app/products/biz/verify")),
+  "products/social-media": load(() => import("@/views/app/products/social-media")),
   "products/cgwallet": load(() => import("@/views/app/products/cgwallet")),
   "products/cgwallet/[id]": load(() => import("@/views/app/products/cgwallet/[id]")),
 };
@@ -52,7 +53,7 @@ export const publicRoutes = {
 /** Sub-paths under /products and /wallets that have their own page. */
 export const PRODUCT_PAGES = [
   "airtime", "data", "tv-subscriptions", "airtime_pin", "education",
-  "biz", "auto-buy", "electricity-bills", "cgwallet", "bulk_sms",
+  "biz", "auto-buy", "electricity-bills", "cgwallet", "bulk_sms", "social-media",
 ];
 export const WALLET_PAGES = ["bonus", "commissions", "referral"];
 

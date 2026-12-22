@@ -2,16 +2,18 @@ import { useContext, useMemo } from "react";
 import { GlobalState } from "@/Data/Context";
 import { useNavigate } from "@/lib/router";
 import { productArr } from "@/features/Products";
+import useSocialCatalog from "@/features/Social/useSocialCatalog";
 
 /** Visible products for the current user (same filtering rules as before). */
 export function useVisibleProducts() {
   const { auth } = useContext(GlobalState);
+  const { enabled: socialsOn } = useSocialCatalog();
   return useMemo(() => {
-    const list = productArr.filter(it => it?.show);
+    const list = productArr.filter(it => it?.show && (it.link !== "/social-media" || socialsOn));
     return ["reseller", "standalone"].includes(auth?.user?.privilege)
       ? list
       : list.filter(item => item?.link !== "/cgwallet");
-  }, [auth?.user?.privilege]);
+  }, [auth?.user?.privilege, socialsOn]);
 }
 
 export const productHref = item =>
