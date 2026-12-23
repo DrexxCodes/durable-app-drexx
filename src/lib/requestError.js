@@ -62,5 +62,9 @@ export const toErrorList = (err, { purchase = false, elapsedMs } = {}) => {
   if (res?.status === 429)
     return [{ msg: "Too many requests. Please wait a few seconds and try again.", param: "rate" }];
 
-  return [{ msg: text || err?.message || "Something went wrong. Please try again.", param: "server" }];
+  // Never show axios's own "Request failed with status code 400": it means nothing to a customer.
+  const fallback = purchase
+    ? "Your purchase could not be completed. Please check your transaction history for its status."
+    : "Something went wrong. Please try again.";
+  return [{ msg: text || fallback, param: "server" }];
 };

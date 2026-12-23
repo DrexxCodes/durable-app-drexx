@@ -1,5 +1,9 @@
 # Changelog
 
+## No more "Request failed with status code 400"
+
+- `lib/requestError.js`: when the server sends no readable reason, show a plain sentence (purchases: check transaction history) instead of Axios's error text.
+
 ## Session check, airtime selection, fresh buy dialogs, purchase feedback
 
 - On start-up the saved login is verified with the server. A rejected token signs out and opens login (`lib/session.js`, `expireSession`). If the server cannot be reached, a "Try again" screen keeps the login.
