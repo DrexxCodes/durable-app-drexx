@@ -5,8 +5,8 @@ export const SetAuthToken = token => {
 		axios.defaults.headers.common["Authorization"] = token;
 		axios.defaults.headers.common["frontend-source"] = "webuser";
 	} else {
+		// Only the login goes. "frontend-source" says which app is calling, and login / sign up need it too.
 		delete axios.defaults.headers.common["Authorization"];
-		delete axios.defaults.headers.common["frontend-source"];
 	}
 };
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## "Invalid source header" when logging in again
+
+- Logout and session expiry removed the `frontend-source` header as well as the token, so the next login or sign up in the same tab was rejected until the page was reloaded (`Data/Config.js`).
+
 ## No more "Request failed with status code 400"
 
 - `lib/requestError.js`: when the server sends no readable reason, show a plain sentence (purchases: check transaction history) instead of Axios's error text.
